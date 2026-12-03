@@ -66,6 +66,7 @@
   .boton-secundario{background:var(--azul2); color:#fff;}
   .boton-suave{background:#2c3640; color:var(--texto); font-weight:600;}
   .boton:disabled{opacity:.45;}
+  .boton-mini{padding:10px; font-size:17px; margin-top:8px;}
   .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:6px;}
   .chip{
     background:#222b34; border:2px solid var(--azul2); color:#cfe3f5;
@@ -129,7 +130,21 @@
   <!-- PRESUPUESTO -->
   <section id="vista-pres" class="oculto">
     <label for="cliente">Cliente</label>
-    <input id="cliente" type="text" placeholder="Ej.: BCN New Logistics">
+    <div class="chips" id="chips-clientes"></div>
+    <input id="cliente" type="text" placeholder="Nombre, ej.: BCN New Logistics">
+    <div class="fila">
+      <div>
+        <label for="cliente-cif">CIF del cliente</label>
+        <input id="cliente-cif" type="text" placeholder="B61588026">
+      </div>
+      <div>
+        <label for="cliente-tel">Teléfono</label>
+        <input id="cliente-tel" type="text" inputmode="tel" placeholder="Opcional">
+      </div>
+    </div>
+    <label for="cliente-dir">Dirección del cliente</label>
+    <input id="cliente-dir" type="text" placeholder="Opcional">
+    <button class="boton boton-suave boton-mini" id="btn-guardar-cliente">📇 Guardar este cliente</button>
     <div class="fila">
       <div>
         <label for="fecha">Fecha del servicio</label>
