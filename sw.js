@@ -1,4 +1,4 @@
-var CACHE = "gonpalu-presupuestos-v4";
+var CACHE = "gonpalu-presupuestos-v5";
 var ARCHIVOS = [
   "./",
   "index.html",
