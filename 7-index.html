@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#13171c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Presupuestos">
+<title>Gonpalu · Presupuestos</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>
+  :root{
+    --azul:#1a3a5c; --azul2:#3d7ab3; --naranja:#f08c1e; --fondo:#13171c;
+    --tarjeta:#1e252d; --borde:#37424e; --texto:#ece7dd; --suave:#9aa5b0;
+    --campo:#222b34;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    background:var(--fondo); color:var(--texto); font-size:19px;
+    padding-bottom:90px;
+  }
+  header{
+    background:var(--azul); color:#fff; padding:10px 16px;
+    font-size:22px; font-weight:700; position:sticky; top:0; z-index:10;
+    display:flex; align-items:center; justify-content:center; gap:10px;
+  }
+  .logo-badge{
+    background:#fff; border-radius:10px; padding:3px 8px;
+    display:inline-flex; align-items:center; flex:0 0 auto;
+  }
+  .logo-badge img{height:36px; display:block;}
+  header span{font-weight:400; opacity:.9;}
+  main{max-width:560px; margin:0 auto; padding:16px;}
+  label{display:block; font-weight:600; margin:14px 0 6px; color:#d7dde3;}
+  input,select{
+    width:100%; font-size:22px; padding:14px; border:2px solid var(--borde);
+    border-radius:14px; background:var(--campo); color:var(--texto);
+    color-scheme:dark;
+  }
+  input::placeholder{color:#6b7683;}
+  input:focus{outline:none; border-color:var(--azul2);}
+  .fila{display:flex; gap:10px;}
+  .fila>div{flex:1;}
+  .tarjeta{
+    background:var(--tarjeta); border:1px solid #2a333d; border-radius:16px;
+    padding:16px; margin-top:18px;
+  }
+  .linea{display:flex; justify-content:space-between; padding:7px 0; font-size:19px;}
+  .linea.total{font-size:26px; font-weight:800; color:#8fb8dd;
+    border-top:2px solid #2c3540; margin-top:8px; padding-top:12px;}
+  .linea .num{font-variant-numeric:tabular-nums; white-space:nowrap;}
+  .precio-grande{
+    text-align:center; font-size:44px; font-weight:800; color:var(--naranja);
+    margin:6px 0 2px;
+  }
+  .nota{font-size:15px; color:var(--suave); margin-top:8px; line-height:1.4;}
+  .boton{
+    display:block; width:100%; border:none; border-radius:16px; padding:18px;
+    font-size:22px; font-weight:700; margin-top:16px; cursor:pointer;
+  }
+  .boton-principal{background:var(--naranja); color:#1a1305;}
+  .boton-secundario{background:var(--azul2); color:#fff;}
+  .boton-suave{background:#2c3640; color:var(--texto); font-weight:600;}
+  .boton:disabled{opacity:.45;}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:6px;}
+  .chip{
+    background:#222b34; border:2px solid var(--azul2); color:#cfe3f5;
+    border-radius:999px; padding:10px 14px; font-size:17px; font-weight:600; cursor:pointer;
+  }
+  .chip:active{background:var(--azul2); color:#fff;}
+  nav{
+    position:fixed; bottom:0; left:0; right:0; display:flex; z-index:10;
+    background:#1b2129; border-top:1px solid #2c3540;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  nav button{
+    flex:1; border:none; background:none; padding:12px 4px 10px;
+    font-size:17px; font-weight:700; color:var(--suave); cursor:pointer;
+  }
+  nav button.activo{color:var(--naranja);}
+  nav button .ico{display:block; font-size:26px; margin-bottom:2px;}
+  .oculto{display:none;}
+  .aviso{
+    background:#3a2f1a; border:2px solid var(--naranja); border-radius:14px;
+    padding:12px 14px; margin-top:16px; font-size:17px; line-height:1.4; color:#f3d9a8;
+  }
+  h2{margin:20px 0 4px; font-size:21px; color:#8fb8dd;}
+</style>
+</head>
+<body>
+<header><span class="logo-badge"><img id="logo-img" alt="Gonpalu"></span><span>Gonpalu · Presupuestos</span></header>
+<main>
+
+  <!-- CALCULADORA -->
+  <section id="vista-calc">
+    <label for="km">Kilómetros del servicio</label>
+    <input id="km" type="number" inputmode="decimal" min="0" placeholder="Ej.: 113">
+    <div class="fila">
+      <div>
+        <label for="horas">Horas de trabajo</label>
+        <input id="horas" type="number" inputmode="decimal" min="0" step="0.5" placeholder="Ej.: 4">
+      </div>
+      <div>
+        <label for="peajes">Peajes (€)</label>
+        <input id="peajes" type="number" inputmode="decimal" min="0" placeholder="0">
+      </div>
+    </div>
+    <div class="tarjeta">
+      <div class="linea"><span>Coste kilómetros</span><span class="num" id="r-km">0,00 €</span></div>
+      <div class="linea"><span>Coste horas</span><span class="num" id="r-horas">0,00 €</span></div>
+      <div class="linea"><span>Peajes</span><span class="num" id="r-peajes">0,00 €</span></div>
+      <div class="linea"><span><strong>Coste total</strong></span><span class="num" id="r-coste">0,00 €</span></div>
+      <div class="linea"><span>Margen (<span id="r-margen-pct">25</span>%)</span><span class="num" id="r-margen">0,00 €</span></div>
+      <div class="precio-grande" id="r-precio">0 €</div>
+      <div class="nota" style="text-align:center">Precio sugerido del servicio (sin IVA)</div>
+    </div>
+    <div class="nota">
+      Calculado con tus costes de ⚙️ Ajustes. Referencia: el coste oficial del Ministerio
+      (ACOTRAN) para tu camión rígido 18t sale a 244 € por un día de 113 km y 4 h,
+      conductor incluido.
+    </div>
+    <button class="boton boton-secundario" id="btn-usar">Usar este precio en el presupuesto →</button>
+  </section>
+
+  <!-- PRESUPUESTO -->
+  <section id="vista-pres" class="oculto">
+    <label for="cliente">Cliente</label>
+    <input id="cliente" type="text" placeholder="Ej.: BCN New Logistics">
+    <div class="fila">
+      <div>
+        <label for="fecha">Fecha del servicio</label>
+        <input id="fecha" type="date">
+      </div>
+      <div>
+        <label for="pkm">Km totales</label>
+        <input id="pkm" type="number" inputmode="decimal" min="0" placeholder="0">
+      </div>
+    </div>
+    <label for="origen">Origen</label>
+    <input id="origen" type="text" placeholder="Ej.: BCN Fontanar, Guadalajara">
+    <label for="destino">Destino</label>
+    <input id="destino" type="text" placeholder="Ej.: Rhenus, San Fernando de Henares">
+    <label for="mercancia">Mercancía</label>
+    <input id="mercancia" type="text" placeholder="Ej.: 48 máquinas Konica">
+    <label for="observ">Observaciones</label>
+    <input id="observ" type="text" placeholder="Opcional">
+    <h2>Precio</h2>
+    <div class="chips" id="chips"></div>
+    <label for="precio">Precio sin IVA del servicio (€)</label>
+    <input id="precio" type="number" inputmode="decimal" min="0" placeholder="0">
+    <div class="tarjeta">
+      <div class="linea"><span>Precio sin IVA</span><span class="num" id="p-sub">0,00 €</span></div>
+      <div class="linea"><span>IVA (21%)</span><span class="num" id="p-iva">0,00 €</span></div>
+      <div class="linea total"><span>TOTAL</span><span class="num" id="p-total">0,00 €</span></div>
+    </div>
+    <button class="boton boton-principal" id="btn-pdf">📄 Generar presupuesto PDF</button>
+    <button class="boton boton-secundario oculto" id="btn-compartir">📤 Enviar por WhatsApp</button>
+    <div class="aviso oculto" id="aviso-share">
+      Si no se abre WhatsApp directamente, el PDF se ha guardado en Archivos:
+      búscalo y compártelo desde ahí.
+    </div>
+  </section>
+
+  <!-- AJUSTES -->
+  <section id="vista-ajustes" class="oculto">
+    <h2>Mis costes</h2>
+    <label for="a-costekm">Coste por kilómetro (€)</label>
+    <input id="a-costekm" type="number" inputmode="decimal" step="0.01">
+    <div class="nota">Gasóleo, desgaste, seguros y mantenimiento. Solo el gasóleo de la
+    lanzadera ya son unos 0,62 €/km.</div>
+    <label for="a-costehora">Coste por hora de trabajo (€)</label>
+    <input id="a-costehora" type="number" inputmode="decimal" step="0.5">
+    <label for="a-margen">Margen de beneficio (%)</label>
+    <input id="a-margen" type="number" inputmode="decimal" step="1">
+    <h2>Mis datos (salen en el PDF)</h2>
+    <label for="a-empresa">Empresa</label>
+    <input id="a-empresa" type="text">
+    <label for="a-nif">NIF / CIF</label>
+    <input id="a-nif" type="text">
+    <label for="a-direccion">Dirección</label>
+    <input id="a-direccion" type="text">
+    <label for="a-telefono">Teléfono</label>
+    <input id="a-telefono" type="tel">
+    <label for="a-email">Email</label>
+    <input id="a-email" type="email">
+    <h2>Tarifas rápidas</h2>
+    <div id="tarifas-edit"></div>
+    <button class="boton boton-suave" id="btn-tarifa">＋ Añadir tarifa</button>
+    <button class="boton boton-principal" id="btn-guardar">💾 Guardar ajustes</button>
+    <div class="nota" id="guardado-ok"></div>
+  </section>
+
+</main>
+<nav>
+  <button id="nav-calc" class="activo"><span class="ico">🧮</span>Calculadora</button>
+  <button id="nav-pres"><span class="ico">📄</span>Presupuesto</button>
+  <button id="nav-ajustes"><span class="ico">⚙️</span>Ajustes</button>
+</nav>
+<script src="logo-data.js"></script>
+<script src="jspdf.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
