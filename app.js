@@ -138,6 +138,40 @@
   }
   $("precio").addEventListener("input", totales);
 
+  /* ---------- clientes guardados ---------- */
+  function cargarClientes() {
+    try { var c = JSON.parse(localStorage.getItem("gonpalu-clientes")); if (Array.isArray(c)) return c; } catch (e) {}
+    return [];
+  }
+  function guardarClientes(c) { localStorage.setItem("gonpalu-clientes", JSON.stringify(c)); }
+  function pintarChipsClientes() {
+    var box = $("chips-clientes");
+    box.innerHTML = "";
+    cargarClientes().forEach(function (c) {
+      var b = document.createElement("button");
+      b.className = "chip"; b.textContent = c.nombre;
+      b.addEventListener("click", function () {
+        $("cliente").value = c.nombre || "";
+        $("cliente-cif").value = c.cif || "";
+        $("cliente-tel").value = c.tel || "";
+        $("cliente-dir").value = c.dir || "";
+      });
+      box.appendChild(b);
+    });
+  }
+  $("btn-guardar-cliente").addEventListener("click", function () {
+    var nombre = txt("cliente");
+    if (!nombre) { alert("Pon primero el nombre del cliente."); return; }
+    var clientes = cargarClientes().filter(function (c) { return c.nombre !== nombre; });
+    clientes.push({ nombre: nombre, cif: txt("cliente-cif"), tel: txt("cliente-tel"), dir: txt("cliente-dir") });
+    guardarClientes(clientes);
+    pintarChipsClientes();
+    var b = $("btn-guardar-cliente");
+    b.textContent = "✅ Guardado";
+    setTimeout(function () { b.textContent = "📇 Guardar este cliente"; }, 2000);
+  });
+  pintarChipsClientes();
+
   /* ---------- PDF ---------- */
   $("btn-pdf").addEventListener("click", function () {
     var cliente = txt("cliente");
@@ -192,7 +226,13 @@
       y += lineas.length * 5.5 + 5;
     }
 
-    campo("Cliente", cliente);
+    var datosCliente = [cliente];
+    if (txt("cliente-dir")) datosCliente.push(txt("cliente-dir"));
+    var lineaFiscal = [];
+    if (txt("cliente-cif")) lineaFiscal.push("CIF " + txt("cliente-cif"));
+    if (txt("cliente-tel")) lineaFiscal.push("Tel. " + txt("cliente-tel"));
+    if (lineaFiscal.length) datosCliente.push(lineaFiscal.join("  ·  "));
+    campo("Cliente", datosCliente.join("\n"));
     campo("Fecha del servicio", fServicio);
     campo("Origen", txt("origen"));
     campo("Destino", txt("destino"));
